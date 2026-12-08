@@ -1,0 +1,10 @@
+product,category,units_sold,total_sales,total_profit
+Laptop,Technology,2072,113183812.5,24295012.5
+Smartphone,Technology,2114,52598750.0,10318750.0
+Desk,Furniture,2290,27191700.0,7955700.0
+Office Chair,Furniture,2140,16928100.0,5800100.0
+Bookshelf,Furniture,2029,12075675.0,3797355.0
+Headphones,Technology,2199,6617437.5,2659237.5
+Printer Paper,Office Supplies,2188,981618.73,440088.73
+Pen Set,Office Supplies,2225,772703.78,461203.78
+Notebook,Office Supplies,2463,293959.5,160957.5

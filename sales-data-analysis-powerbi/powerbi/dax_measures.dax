@@ -1,0 +1,70 @@
+// ===== Power BI DAX measures =====
+// Create these in a table named "Sales" (data/processed/sales_clean.csv)
+// and a Date table named "Calendar" (see POWERBI_GUIDE.md).
+
+// ---------- Core KPIs ----------
+Total Sales = SUM ( Sales[sales] )
+
+Total Profit = SUM ( Sales[profit] )
+
+Profit Margin % = DIVIDE ( [Total Profit], [Total Sales] )
+
+Total Orders = DISTINCTCOUNT ( Sales[order_id] )
+
+Total Customers = DISTINCTCOUNT ( Sales[customer_id] )
+
+Units Sold = SUM ( Sales[quantity] )
+
+Avg Order Value = DIVIDE ( [Total Sales], [Total Orders] )
+
+// ---------- Time intelligence ----------
+Sales LY =
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+
+Sales YoY % =
+DIVIDE ( [Total Sales] - [Sales LY], [Sales LY] )
+
+Sales YTD =
+TOTALYTD ( [Total Sales], 'Calendar'[Date] )
+
+Profit LY =
+CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+
+Profit YoY % =
+DIVIDE ( [Total Profit] - [Profit LY], [Profit LY] )
+
+// ---------- Contribution / ranking ----------
+Sales % of Total =
+DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], ALL ( Sales ) ) )
+
+Product Rank =
+RANKX ( ALL ( Sales[product] ), [Total Sales], , DESC, DENSE )
+
+// ---------- Customer metrics ----------
+Repeat Customers =
+COUNTROWS (
+    FILTER (
+        VALUES ( Sales[customer_id] ),
+        CALCULATE ( DISTINCTCOUNT ( Sales[order_id] ) ) > 1
+    )
+)
+
+Repeat Customer % = DIVIDE ( [Repeat Customers], [Total Customers] )
+
+// ---------- Loss analysis ----------
+Loss-making Orders =
+CALCULATE ( [Total Orders], FILTER ( Sales, Sales[profit] < 0 ) )
+
+// ---------- Conditional-format helper ----------
+Profit Color =
+IF ( [Profit Margin %] < 0, "#C8553D", "#2A9D8F" )
+
+// ---------- Calendar table (Modeling > New table) ----------
+Calendar =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2025, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month No", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "MMM" ),
+    "Quarter", "Q" & QUARTER ( [Date] )
+)
